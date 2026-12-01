@@ -2570,7 +2570,7 @@ function mapHTML(assign, interactive){
                         inak verejný MQTT server. Obsah správ je šifrovaný (AES-GCM, kľúč len v QR odkaze).
    ?t=local – BroadcastChannel, test v jednom prehliadači bez internetu.
    ?t=p2p   – pôvodné priame spojenie PeerJS/WebRTC (na školských sieťach často zlyhá). */
-const FIREBASE_DB = "";   // napr. "https://moj-projekt-default-rtdb.europe-west1.firebasedatabase.app"
+const FIREBASE_DB = "https://ustava75-default-rtdb.europe-west1.firebasedatabase.app";   // vlastná databáza (Firebase konzola → Realtime Database)
 const MQTT_BROKERS = ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt"];
 const MODE = LOCAL ? "local" : (params.get("t")==="p2p" ? "p2p" : "relay");
 const HP = new URLSearchParams(location.hash.slice(1));   // #r=…&k=…&b=…&u=…
