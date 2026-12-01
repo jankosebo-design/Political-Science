@@ -4,9 +4,9 @@ Materiály a interaktívne hry k predmetu Political Science (Bc., Aplikovaná ek
 
 | Modul | Hra | Adresa po zapnutí GitHub Pages |
 |---|---|---|
-| 3 · Hlasovacie systémy a mocenská hra | Ústava za 75 minút | https://jankosebo-design.github.io/political-science/modul-03/ustava75/ |
+| 3 · Hlasovacie systémy a mocenská hra | Ústava za 75 minút | https://jankosebo-design.github.io/Political-Science/modul-03/ustava75/ |
 
-Úvodná stránka: https://jankosebo-design.github.io/political-science/
+Úvodná stránka: https://jankosebo-design.github.io/Political-Science/
 
 ## Ako hra funguje (technicky)
 
@@ -39,7 +39,7 @@ Bezplatný plán (Spark) má limit 100 súčasných pripojení (40 študentov + 
    - **Source:** `Deploy from a branch`
    - **Branch:** `main`, priečinok `/ (root)` → **Save**.
 4. Počkajte 1–3 minúty. Hore na stránke Pages sa objaví *„Your site is live at …“*.
-5. Otvorte https://jankosebo-design.github.io/political-science/ a overte, že sa zobrazí úvodná stránka.
+5. Otvorte https://jankosebo-design.github.io/Political-Science/ a overte, že sa zobrazí úvodná stránka.
 
 > Repozitár musí zostať **verejný** (bezplatné GitHub Pages pre súkromné repozitáre nie sú dostupné). Hra neobsahuje osobné údaje; mená študentov existujú len v prehliadači vyučujúceho.
 
