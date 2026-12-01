@@ -10,11 +10,26 @@ Materiály a interaktívne hry k predmetu Political Science (Bc., Aplikovaná ek
 
 ## Ako hra funguje (technicky)
 
-- Je to **jeden HTML súbor** bez inštalácie a bez vlastného servera.
-- **Hostiteľ = počítač vyučujúceho na projektore.** Všetky výsledky sa ukladajú v jeho prehliadači (localStorage) a dajú sa na konci exportovať do CSV.
-- **Hráči = mobily študentov.** Pripájajú sa cez QR kód; spojenie ide priamo prehliadač–prehliadač (WebRTC, knižnica PeerJS 1.5.4 je vložená v súbore). Na nadviazanie spojenia sa používa bezplatný verejný server PeerJS (`0.peerjs.com`) a jeho TURN servery.
-- Študenti sa **nemusia registrovať** ani nič inštalovať. Stačí moderný prehliadač (Chrome, Safari, Firefox).
-- GitHub Pages poskytuje **https**, ktoré WebRTC na mobiloch vyžaduje.
+- Je to **jeden HTML súbor** bez inštalácie (GitHub Pages, https).
+- **Hostiteľ = počítač vyučujúceho na projektore.** Herný stav a body sa ukladajú v jeho prehliadači (localStorage) a na konci sa exportujú do CSV.
+- **Hráči = mobily študentov** cez QR kód, bez registrácie.
+- **Spojenie (od 12/2026):** správy idú cez server-sprostredkovateľa na https:
+  1. **Firebase Realtime Database** (vlastná bezplatná databáza vyučujúceho, adresa v konštante `FIREBASE_DB` v `modul-03/ustava75/index.html`),
+  2. ak Firebase nie je nastavená: **verejný MQTT server** (EMQX, záložne HiveMQ), bez záruky dostupnosti.
+- Obsah správ je **šifrovaný** (AES-GCM); kľúč je len v QR odkaze, server vidí iba šifrované dáta.
+- Pôvodné priame spojenie PeerJS/WebRTC je dostupné cez `?t=p2p`, ale na školských sieťach bez TURN servera zlyháva (príčina pomalého pripájania na hodine 1. 12. 2026).
+
+## Nastavenie Firebase (jednorazovo, 5 minút)
+
+1. https://console.firebase.google.com → **Create a project** (napr. `ustava75`, Google Analytics vypnúť).
+2. **Build → Realtime Database → Create Database**, lokalita **Belgium (europe-west1)**, **Start in locked mode**.
+3. Karta **Rules** → vložiť a **Publish**:
+   ```json
+   {"rules":{".read":false,".write":false,"u75":{"$room":{".read":true,".write":true}}}}
+   ```
+4. Adresu z karty **Data** (`https://…firebasedatabase.app`) vložiť do `FIREBASE_DB` v `modul-03/ustava75/index.html`.
+
+Bezplatný plán (Spark) má limit 100 súčasných pripojení (40 študentov + projektor stačí).
 
 ## Jednorazové nastavenie: zapnutie GitHub Pages (asi 2 minúty)
 
@@ -33,7 +48,7 @@ Materiály a interaktívne hry k predmetu Political Science (Bc., Aplikovaná ek
 1. Na notebooku otvorte adresu hry → zobrazí sa obrazovka hostiteľa s **kódom hry** a **QR kódom**.
 2. Skontrolujte stav vpravo hore: **„spojenie: pripojené“**.
 3. Mobilom (ideálne na **školskej Wi-Fi** aj na **mobilných dátach**) naskenujte QR, zadajte meno a vyberte stranu. Na projektore musí pribudnúť hráč.
-4. Ak sa mobil nepripojí na školskej Wi-Fi, ale na dátach áno, školská sieť blokuje WebRTC. Riešenie: študenti hrajú na mobilných dátach (prenos je minimálny, desiatky kB).
+4. Ak sa mobil nepripojí na školskej Wi-Fi, ale na dátach áno, nech študenti hrajú na mobilných dátach (stránka má ~0,5 MB, samotná hra prenesie desiatky kB). Mobil, ktorý čaká dlhšie ako 15 s, sám zobrazí túto radu.
 
 ## Priebeh na hodine
 
@@ -56,5 +71,5 @@ Novú verziu stačí nahrať ako `modul-03/ustava75/index.html` (na GitHube: otv
 
 ## Obmedzenia, o ktorých treba vedieť
 
-- Verejný server PeerJS je bezplatná služba bez záruky dostupnosti. Pri 40 hráčoch bežne stačí; preto odporúčame generálku pred hodinou.
-- Ak by bol verejný server nedostupný, záložné riešenie je vlastný PeerJS server (univerzitné IT); hra má na to parametre `?peerhost=…&peerport=…`, pri https by však potrebovala malú úpravu (zabezpečené spojenie).
+- Firebase (Spark) je bezplatná služba Google s limitom 100 súčasných pripojení; verejné MQTT servery sú bez záruky. Preto odporúčame 5-minútovú generálku pred hodinou.
+- Overenie: záťažový test 40 súbežných hráčov (Playwright) proti lokálnej napodobenine Firebase REST aj lokálnemu MQTT serveru: všetci pripojení do 4 s, zmena fázy u všetkých do 0,3 s, po obnovení stránky hostiteľa zostali všetci pripojení. Reálne servery Firebase/EMQX z testovacieho prostredia dostupné neboli.
