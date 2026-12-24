@@ -4,6 +4,8 @@ Materiály a interaktívne hry k predmetu Political Science (Bc., Aplikovaná ek
 
 | Modul | Hra | Adresa po zapnutí GitHub Pages |
 |---|---|---|
+| 1 · Polity, politics, policy | Bytová kríza | https://jankosebo-design.github.io/Political-Science/modul-01/bytova-kriza/ |
+| 2 · Štát a moc | Leviatan | https://jankosebo-design.github.io/Political-Science/modul-02/leviatan/ |
 | 3 · Hlasovacie systémy a mocenská hra | Ústava za 75 minút | https://jankosebo-design.github.io/political-science/modul-03/ustava75/ |
 
 Úvodná stránka: https://jankosebo-design.github.io/political-science/
