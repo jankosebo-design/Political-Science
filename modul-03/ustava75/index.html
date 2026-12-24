@@ -2819,27 +2819,28 @@ function evaluateBallot(force){
   if(S.r2.adopted) S.r2.gov=ruleWinner(S.r2.adopted);
   save(); broadcast(); renderHost();
 }
-// ---------- Bodovanie (max 6,25) ----------
+// ---------- Bodovanie (max 3) ----------
 const QUIZ_KEY = {q_FPTP:"E", q_RUNOFF:"D", q_IRV:"A", q_BORDA:"B"};
-function scoreQuiz(p){ return Object.entries(QUIZ_KEY).reduce((s,[k,v])=>s+(p.ans[k]===v?0.125:0),0); }
-function scoreFact(p){ return NEWS.reduce((s,n)=>s+(p.ans["c_"+n.id]===n.truth?0.1:0),0); }
-function powerScore(party){
+function scoreQuiz(p){ return Object.entries(QUIZ_KEY).reduce((s,[k,v])=>s+(p.ans[k]===v?0.0625:0),0); }
+function scoreFact(p){ return NEWS.reduce((s,n)=>s+(p.ans["c_"+n.id]===n.truth?0.05:0),0); }
+function powerScore(party){ return powerRaw(party)/2; }   // max 1 bod
+function powerRaw(party){
   if(!S.r2.adopted) return 1;
   if(party===S.r2.gov){ const w=S.r3.map?mapScore(S.r3.map).won:0; return 1.5+(w>=3?0.5:w===2?0.25:0); }
   return S.r2.forAdopted.includes(party)?1.5:1;
 }
 function integrity(party){
   const r=Object.values(S.players).filter(p=>p.party!==party).map(p=>+p.ans["rate_"+party]).filter(x=>x>=1&&x<=5);
-  if(!r.length) return {mean:null, pts:1};
-  const mean=r.reduce((a,b)=>a+b,0)/r.length; return {mean, n:r.length, pts:2*(mean-1)/4};
+  if(!r.length) return {mean:null, pts:0.5};
+  const mean=r.reduce((a,b)=>a+b,0)/r.length; return {mean, n:r.length, pts:(mean-1)/4};
 }
-function exitScore(p){ const t=(p.ans.exit||"").trim(); const w=t?t.split(/\s+/).length:0; return w>=10?1.25:w>0?0.5:0; }
+function exitScore(p){ const t=(p.ans.exit||"").trim(); const w=t?t.split(/\s+/).length:0; return w>=10?0.5:w>0?0.2:0; }
 function scorePlayer(p){
   const q=scoreQuiz(p), f=scoreFact(p), pw=powerScore(p.party), it=integrity(p.party).pts, ex=exitScore(p);
   return {quiz:q, fact:f, power:pw, integrity:it, exit:ex, total:q+f+pw+it+ex};
 }
 function exportCSV(){
-  const head=["Meno","Strana","Kapitán","Kvíz (0,5)","Overovanie faktov (0,5)","Moc tímu (2)","Integrita tímu (2)","Výstupný lístok (1,25)","SPOLU (6,25)","Predikcia pred","Predikcia po","Výstupná veta"];
+  const head=["Meno","Strana","Kapitán","Kvíz (0,25)","Overovanie faktov (0,25)","Moc tímu (1)","Integrita tímu (1)","Výstupný lístok (0,5)","SPOLU (3)","Predikcia pred","Predikcia po","Výstupná veta"];
   const rows=Object.values(S.players).map(p=>{ const s=scorePlayer(p);
     return [p.name,p.party,p.captain?"áno":"",s.quiz,s.fact,s.power,s.integrity,s.exit,s.total,p.ans.pre||"",p.ans.post||"",p.ans.exit||""]
       .map(x=>typeof x==="number"?String(Math.round(x*100)/100).replace(".",","):`"${String(x).replace(/"/g,'""')}"`).join(";"); });
@@ -2891,7 +2892,7 @@ function renderHost(){
         <p>Condorcetov víťaz: ${pname(cw)}<br>Condorcetov porazený: ${pname(cl)} – <b>a predsa vyhral FPTP.</b></p></div>
       <div class="card reveal"><h3>Čo z toho plynie</h3><p class="quote">Výsledok volieb nie je len „vôľa ľudu“. Je to vôľa ľudu × pravidlo.</p>
        <p class="muted">Arrowova veta (1951): žiadne pravidlo pre 3+ možnosti nespĺňa naraz všetky rozumné kritériá. Kto volí pravidlo, ovplyvní výsledok.</p>
-       <p>Správne v kvíze (priemer): <b>${fmt(avg(Object.values(S.players).map(scoreQuiz))/0.125)}</b> zo 4</p></div>
+       <p>Správne v kvíze (priemer): <b>${fmt(avg(Object.values(S.players).map(scoreQuiz))/0.0625)}</b> zo 4</p></div>
      </div>`;
   }
   if(ph==="r2"||ph==="r2rev"){
@@ -2938,8 +2939,8 @@ function renderHost(){
   }
   if(ph==="r4rev"){
     const integ={}, pow={}; PK.forEach(k=>{ integ[k]=integrity(k).pts; pow[k]=powerScore(k); });
-    body=`<div class="grid g2"><div class="card"><h2>Moc vs. integrita</h2><h3>Moc tímu (max 2)</h3>${bars(pow,k=>PARTIES[k].color,2)}
-      <h3>Integrita podľa komisie (max 2)</h3>${bars(integ,k=>PARTIES[k].color,2)}</div>
+    body=`<div class="grid g2"><div class="card"><h2>Moc vs. integrita</h2><h3>Moc tímu (max 1)</h3>${bars(pow,k=>PARTIES[k].color,1)}
+      <h3>Integrita podľa komisie (max 1)</h3>${bars(integ,k=>PARTIES[k].color,1)}</div>
       <div class="card"><h2>Toto sa naozaj stalo</h2>
       <p><b>Maďarsko 2014:</b> 44,5 % hlasov → 66,8 % kresiel. Volebný zákon napísal víťaz sám. <span class="small muted">(Batory, LSE 2014)</span></p>
       <p><b>Turecko 2002:</b> prah 10 %: ~34 % hlasov → ~66 % kresiel; viac ako 45 % hlasov bez zastúpenia. <span class="small muted">(Washington Institute)</span></p>
@@ -2959,7 +2960,7 @@ function renderHost(){
       <h3>Pred hrou</h3>${bars(dist("pre"),()=> "var(--opp)")}<h3>Po hre</h3>${bars(dist("post"),()=> "var(--accent)")}<p class="muted">Správne: 4 (5 pravidiel, víťazi E, D, A, B; pomerný systém dá koalíciu).</p></div>
       <div class="card"><h2>Body</h2><div class="row"><button class="primary" onclick="exportCSV()">Stiahnuť CSV pre Moodle</button>
         <button onclick="if(confirm('Vymazať hru a začať novú?')){localStorage.removeItem('ustava75-host');location.href=location.pathname+(LOCAL?'?t=local':'')}">Nová hra</button></div>
-      <div class="scroll"><table><tr><th>Meno</th><th>Str.</th><th>Spolu</th></tr>${Object.values(S.players).map(p=>`<tr><td>${esc(p.name)}</td><td>${pill(p.party)}</td><td><b>${fmt(scorePlayer(p).total)}</b> / 6,25</td></tr>`).join("")}</table></div></div>
+      <div class="scroll"><table><tr><th>Meno</th><th>Str.</th><th>Spolu</th></tr>${Object.values(S.players).map(p=>`<tr><td>${esc(p.name)}</td><td>${pill(p.party)}</td><td><b>${fmt(scorePlayer(p).total)}</b> / 3</td></tr>`).join("")}</table></div></div>
       <div class="card" style="grid-column:1/-1"><p class="quote">„Najnebezpečnejší útok na demokraciu nevyzerá ako puč. Vyzerá ako novela volebného zákona – a ako správa, ktorú ste zdieľali bez overenia.“</p></div></div>`;
   }
   $("#app").innerHTML=`<div class="wrap">${top}${body}</div>`;
@@ -3031,7 +3032,7 @@ function renderPlayer(){
      ${Object.keys(QUIZ_KEY).map(k=>{ const r=k.slice(2); return `<div class="card" style="margin-bottom:10px"><b>Kto vyhrá: ${RULES[r].name}?</b>${choice(k,PK.map(x=>[x,x]),a[k])}</div>`; }).join("")}
      <p class="small muted">0,125 b za každú správnu odpoveď. Môžeš počítať s tímom.</p>`;
   }
-  if(ph==="r1rev"){ h+=`<div class="card"><h3>Tvoj kvíz: ${fmt(me.quiz||0)} / 0,5 b</h3><p>Pozri projektor. Správne: FPTP → E, dvojkolový → D, IRV → A, Borda → B.</p>
+  if(ph==="r1rev"){ h+=`<div class="card"><h3>Tvoj kvíz: ${fmt(me.quiz||0)} / 0,25 b</h3><p>Pozri projektor. Správne: FPTP → E, dvojkolový → D, IRV → A, Borda → B.</p>
      <p><b>Čo z toho plynie pre tvoju stranu?</b> Ktoré pravidlo ťa urobí víťazom? To je tvoj cieľ v ďalšom kole.</p></div>`; }
   if(ph==="r2"){
     h+=`<div class="card"><h3>Ústavodarné zhromaždenie – ${s.r2.ballot}. hlasovanie</h3>
@@ -3070,10 +3071,10 @@ function renderPlayer(){
       <button class="primary" onclick="ans('exit',$('#ex').value);this.textContent='Odoslané ✔'">Odoslať</button></div>`;
   }
   if(ph==="end"){ const sc=me.score||{};
-    h+=`<div class="card"><h2>${fmt(sc.total||0)} / 6,25 b</h2><table>
-      <tr><td>Kvíz (analýza pravidiel)</td><td>${fmt(sc.quiz||0)} / 0,5</td></tr><tr><td>Overovanie faktov</td><td>${fmt(sc.fact||0)} / 0,5</td></tr>
-      <tr><td>Moc tímu</td><td>${fmt(sc.power||0)} / 2</td></tr><tr><td>Integrita tímu (komisia)</td><td>${fmt(sc.integrity||0)} / 2</td></tr>
-      <tr><td>Výstupný lístok</td><td>${fmt(sc.exit||0)} / 1,25</td></tr></table>
+    h+=`<div class="card"><h2>${fmt(sc.total||0)} / 3 b</h2><table>
+      <tr><td>Kvíz (analýza pravidiel)</td><td>${fmt(sc.quiz||0)} / 0,25</td></tr><tr><td>Overovanie faktov</td><td>${fmt(sc.fact||0)} / 0,25</td></tr>
+      <tr><td>Moc tímu</td><td>${fmt(sc.power||0)} / 1</td></tr><tr><td>Integrita tímu (komisia)</td><td>${fmt(sc.integrity||0)} / 1</td></tr>
+      <tr><td>Výstupný lístok</td><td>${fmt(sc.exit||0)} / 0,5</td></tr></table>
       <p class="muted small">Konečné body potvrdí vyučujúci v Moodle.</p></div>
       <div class="card" style="margin-top:10px"><p class="quote">Pravidlá nie sú neutrálne. Kto píše pravidlá, píše výsledok. Overuj, kto ich píše – a čo zdieľaš.</p></div>`; }
   $("#app").innerHTML=`<div class="wrap">${h}</div>`;
