@@ -2,13 +2,14 @@
 
 Materiály a interaktívne hry k predmetu Political Science (Bc., Aplikovaná ekonómia).
 
-| Modul | Hra | Adresa po zapnutí GitHub Pages |
+| Týždeň | Hra | Adresa po zapnutí GitHub Pages |
 |---|---|---|
 | 1 · Polity, politics, policy | Bytová kríza | https://jankosebo-design.github.io/Political-Science/modul-01/bytova-kriza/ |
 | 2 · Štát a moc | Leviatan | https://jankosebo-design.github.io/Political-Science/modul-02/leviatan/ |
-| 3 · Hlasovacie systémy a mocenská hra | Ústava za 75 minút | https://jankosebo-design.github.io/political-science/modul-03/ustava75/ |
+| 3 · Hlasovacie systémy a mocenská hra | Ústava za 75 minút | https://jankosebo-design.github.io/Political-Science/modul-03/ustava75/ |
+| 7 · Rozhodovanie za rizika | Republika Ister | https://jankosebo-design.github.io/Political-Science/modul-07/ister/ |
 
-Úvodná stránka: https://jankosebo-design.github.io/political-science/
+Úvodná stránka: https://jankosebo-design.github.io/Political-Science/
 
 ## Ako hra funguje (technicky)
 
@@ -41,7 +42,7 @@ Bezplatný plán (Spark) má limit 100 súčasných pripojení (40 študentov + 
    - **Source:** `Deploy from a branch`
    - **Branch:** `main`, priečinok `/ (root)` → **Save**.
 4. Počkajte 1–3 minúty. Hore na stránke Pages sa objaví *„Your site is live at …“*.
-5. Otvorte https://jankosebo-design.github.io/political-science/ a overte, že sa zobrazí úvodná stránka.
+5. Otvorte https://jankosebo-design.github.io/Political-Science/ a overte, že sa zobrazí úvodná stránka.
 
 > Repozitár musí zostať **verejný** (bezplatné GitHub Pages pre súkromné repozitáre nie sú dostupné). Hra neobsahuje osobné údaje; mená študentov existujú len v prehliadači vyučujúceho.
 
@@ -56,7 +57,7 @@ Bezplatný plán (Spark) má limit 100 súčasných pripojení (40 študentov + 
 
 1. **Pred hodinou:** na počítači v učebni otvorte adresu hry a prepnite na projektor (celá obrazovka F11).
 2. **Pripojenie (5 min):** študenti naskenujú QR kód z projektora (alebo prepíšu odkaz `…?room=KÓD`), zadajú meno ako v Moodle a vyberú stranu (5 strán × 8 hráčov). Prvý v strane je kapitán.
-3. **Hra:** vyučujúci posúva fázy tlačidlami **Ďalej ▶ / ◀ Späť** (Štart → 1 Analýza → Odhalenie → 2 Ústava → Výsledok → 3 Moc a info → Odhalenie → 4 Komisia → Realita → Výstup → Body). Podrobne v [pravidlách a metodike (PDF)](modul-03/ustava75/pravidla_a_metodika.pdf).
+3. **Hra:** vyučujúci posúva fázy tlačidlami **Ďalej ▶ / ◀ Späť** (Štart → 1 Analýza → Odhalenie → 2 Ústava → Výsledok → 3 Moc a info → Odhalenie → 4 Komisia → Realita → Výstup → Body). Podrobne v pravidlách a metodike (PDF má vyučujúci, nie je verejné, lebo obsahuje riešenia).
 4. **Koniec:** vo fáze *Body* exportujte výsledky do **CSV** a nahrajte do Moodle.
 
 ### Čo keď…

@@ -2700,13 +2700,13 @@ function roundPay(team, round){
   return null;
 }
 function teamTotal(team){ return ["r1","r2","r3","r4","r5"].reduce((s,r)=>s+(roundPay(team,r)||0),0); }
-function teamPts(team){ return 2*Math.min(1,Math.max(0,teamTotal(team)/TEAM_FULL)); }
+function teamPts(team){ return 0.75*Math.min(1,Math.max(0,teamTotal(team)/TEAM_FULL)); }
 
-function scoreQuiz(p){ return QUIZ.q.reduce((s,q)=>s+(p.ans[q.k]!=null && bestSet(QUIZ.M,QUIZ.p,q.c,q.a||0).includes(+p.ans[q.k])?1/3:0),0); }
+function scoreQuiz(p){ return QUIZ.q.reduce((s,q)=>s+(p.ans[q.k]!=null && bestSet(QUIZ.M,QUIZ.p,q.c,q.a||0).includes(+p.ans[q.k])?1/6:0),0); }
 function brier(p){ return sum(CALIB.map(c=>{ const v=p.ans[c.k]; const q=(v==null?50:+v)/100; return (q-c.o)**2; }))/CALIB.length; }
-function scoreCalib(p){ return Math.min(1,Math.max(0,1-brier(p)/0.5)); }
+function scoreCalib(p){ return 0.5*Math.min(1,Math.max(0,1-brier(p)/0.5)); }
 function ctxFor(team, round){ return round==="r3"?{bought:(S.info||{})[team]==="buy", state:S.draws&&S.draws.r3}:null; }
-function scoreCons(p){ return ["r1","r2","r3","r4"].reduce((s,r)=>s+(consistent(r,p.ans[r],ctxFor(p.team,r))?0.25:0),0); }
+function scoreCons(p){ return ["r1","r2","r3","r4"].reduce((s,r)=>s+(consistent(r,p.ans[r],ctxFor(p.team,r))?0.125:0),0); }
 function exitScore(p){ const t=(p.ans.exit||"").trim(); const w=t?t.split(/\s+/).length:0; return w>=10?0.25:w>0?0.1:0; }
 function scorePlayer(p){
   const quiz=scoreQuiz(p), calib=scoreCalib(p), cons=scoreCons(p), team=teamPts(p.team), ex=exitScore(p);
@@ -2823,7 +2823,7 @@ function go(delta){
 function tick(){ const el=$("#timer"); if(!el||!S.timerEnd) return; const s=Math.max(0,Math.round((S.timerEnd-Date.now())/1000));
   el.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`; el.style.color=s<30?"var(--accent)":""; }
 function exportCSV(){
-  const head=["Meno","Tím","Kvíz (2)","Kalibrácia (1)","Konzistentnosť (1)","Výsledok tímu (2)","Výstupný lístok (0,25)","SPOLU (6,25)","Kritérium K1","Kritérium K2","Kritérium K3","Kritérium K4","Brierovo skóre","Body tímu","Výstupná veta"];
+  const head=["Meno","Tím","Kvíz (1)","Kalibrácia (0,5)","Konzistentnosť (0,5)","Výsledok tímu (0,75)","Výstupný lístok (0,25)","SPOLU (3)","Kritérium K1","Kritérium K2","Kritérium K3","Kritérium K4","Brierovo skóre","Body tímu","Výstupná veta"];
   const rows=Object.values(S.players).map(p=>{ const s=scorePlayer(p);
     return [p.name,TEAMS[p.team].name,s.quiz,s.calib,s.cons,s.team,s.exit,s.total,
       ...["r1","r2","r3","r4"].map(r=>p.ans[r]?CRIT[p.ans[r].c].short+(p.ans[r].c==="HURWICZ"?` α=${p.ans[r].a}`:""):""), brier(p), teamTotal(p.team), p.ans.exit||""]
@@ -2930,7 +2930,7 @@ function renderHost(){
     b=`<div class="grid"><div class="card"><h2>Body</h2><div class="row"><button class="primary" onclick="exportCSV()">Stiahnuť CSV pre Moodle</button>
       <button onclick="if(confirm('Vymazať hru a začať novú?')){localStorage.removeItem('ister-host');location.href=location.pathname+(LOCAL?'?t=local':'')}">Nová hra</button></div>
       <div class="scroll"><table><tr><th>Meno</th><th>Tím</th><th>Kvíz</th><th>Kalibr.</th><th>Konz.</th><th>Tím</th><th>Lístok</th><th>Spolu</th></tr>${rows.map(p=>{ const s=scorePlayer(p);
-        return `<tr><td>${esc(p.name)}</td><td>${pill(p.team)}</td><td>${fmt(s.quiz)}</td><td>${fmt(s.calib)}</td><td>${fmt(s.cons)}</td><td>${fmt(s.team)}</td><td>${fmt(s.exit)}</td><td><b>${fmt(s.total)}</b> / 6,25</td></tr>`; }).join("")}</table></div></div>
+        return `<tr><td>${esc(p.name)}</td><td>${pill(p.team)}</td><td>${fmt(s.quiz)}</td><td>${fmt(s.calib)}</td><td>${fmt(s.cons)}</td><td>${fmt(s.team)}</td><td>${fmt(s.exit)}</td><td><b>${fmt(s.total)}</b> / 3</td></tr>`; }).join("")}</table></div></div>
       ${scoreboard()}<div class="card" style="grid-column:1/-1"><p class="quote">Pravdepodobnosť je tvrdenie, ktoré treba overiť. Kritérium je voľba, ktorú treba priznať. A niektoré stávky sa nerobia, lebo v hre je stôl, pri ktorom sa hrá.</p></div></div>`;
   }
   $("#app").innerHTML=`<div class="wrap">${top}${b}</div>`;
@@ -3017,7 +3017,7 @@ function renderPlayer(){
       `<div class="card"><h3>Kalibrácia</h3><p class="small">Aká je pravdepodobnosť, že tvrdenie je <b>pravdivé</b>? 0 % = určite nepravdivé, 100 % = určite pravdivé.</p>${CALIB.map(c=>{ const v=a[c.k]??50;
         return `<div class="news"><b>${esc(c.t)}</b><div class="row"><input type="range" min="0" max="100" step="10" value="${v}" style="flex:1" oninput="document.getElementById('cv-${c.k}').textContent=this.value+' %'" onchange="ans('${c.k}',+this.value)"><b id="cv-${c.k}" style="width:56px;text-align:right">${a[c.k]==null?"–":v+" %"}</b></div></div>`; }).join("")}</div>`;
   }
-  if(ph==="i1rev") h+=`<div class="card"><h3>Kvíz: ${fmt(me.quiz||0)} / 2 b</h3><h3>Kalibrácia: ${fmt(me.calib||0)} / 1 b</h3><p>Pozri projektor: správne odpovede a vysvetlenie.</p></div>`;
+  if(ph==="i1rev") h+=`<div class="card"><h3>Kvíz: ${fmt(me.quiz||0)} / 1 b</h3><h3>Kalibrácia: ${fmt(me.calib||0)} / 0,5 b</h3><p>Pozri projektor: správne odpovede a vysvetlenie.</p></div>`;
   if(ph==="r1") h+=`<div class="card"><h3>${esc(R1.title)}</h3><p class="small">${esc(R1.text)}</p>${matrixHTML(R1,{rows:R1.SS})}</div>${roundForm("r1",R1,me)}`;
   if(ph==="r2") h+=`<div class="card"><h3>${esc(R2.title)}</h3><p class="small">${esc(R2.text)}</p><p class="small"><b>Strom:</b> ${esc(R2.tree)}</p>${treeSVG()}
      <details><summary class="small">Plány ako lotérie</summary><p class="small">Kompromis: +2 isté · Provizórium: 50 % +1 / 50 % −4 · Dôvera → voľby: 60 % +5, 20 % +6, 20 % −6 · Dôvera → úradníci: 60 % +5, 40 % −3</p></details></div>${roundForm("r2",R2,me)}`;
@@ -3042,9 +3042,9 @@ function renderPlayer(){
   if(ph==="exit") h+=`<div class="card"><h3>Výstupný lístok (0,25 b)</h3><p>Ponuka Hromu mala pri pravdepodobnosti 10 % najvyššiu očakávanú hodnotu. Prečo ju (ne)bolo rozumné prijať? Použi aspoň jeden pojem z prednášky.</p>
      <textarea id="ex" rows="5" placeholder="Aspoň 10 slov">${esc(a.exit||"")}</textarea><div style="height:8px"></div><button class="primary" onclick="ans('exit',$('#ex').value);this.textContent='Odoslané ✔'">Odoslať</button></div>`;
   if(ph==="end"){ const sc=me.score||{};
-    h+=`<div class="card"><h2>${fmt(sc.total||0)} / 6,25 b</h2><table>
-      <tr><td>Kvíz kritérií</td><td>${fmt(sc.quiz||0)} / 2</td></tr><tr><td>Kalibrácia (Brier)</td><td>${fmt(sc.calib||0)} / 1</td></tr>
-      <tr><td>Konzistentnosť rozhodnutí</td><td>${fmt(sc.cons||0)} / 1</td></tr><tr><td>Výsledok tímu</td><td>${fmt(sc.team||0)} / 2</td></tr>
+    h+=`<div class="card"><h2>${fmt(sc.total||0)} / 3 b</h2><table>
+      <tr><td>Kvíz kritérií</td><td>${fmt(sc.quiz||0)} / 1</td></tr><tr><td>Kalibrácia (Brier)</td><td>${fmt(sc.calib||0)} / 0,5</td></tr>
+      <tr><td>Konzistentnosť rozhodnutí</td><td>${fmt(sc.cons||0)} / 0,5</td></tr><tr><td>Výsledok tímu</td><td>${fmt(sc.team||0)} / 0,75</td></tr>
       <tr><td>Výstupný lístok</td><td>${fmt(sc.exit||0)} / 0,25</td></tr></table><p class="muted small">Konečné body potvrdí vyučujúci v Moodle.</p></div>
       <div class="card"><p class="quote" style="font-size:22px">Niektoré stávky sa nerobia, lebo v hre je stôl, pri ktorom sa hrá.</p></div>`; }
   $("#app").innerHTML=`<div class="wrap">${h}</div>`;
